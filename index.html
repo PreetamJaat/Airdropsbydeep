@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>AirdropsByDeep — Pharos-style Checker</title>
+<style>
+:root{--bg:#fff9f2;--accent:#0b2b5a;--cta:#1461d6;--muted:#6b7280}
+*{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,Segoe UI,Roboto,Arial;color:var(--accent);background:linear-gradient(180deg,var(--bg),#fff);}
+.container{max-width:1000px;margin:28px auto;padding:20px}
+.header{display:flex;align-items:center;justify-content:space-between}
+.brand{display:flex;gap:12px;align-items:center}
+.logo{width:56px;height:56px;border-radius:12px;background:var(--accent);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800}
+.btn{background:var(--cta);color:#fff;padding:10px 14px;border-radius:10px;text-decoration:none;font-weight:700;border:none;cursor:pointer}
+.card{background:#fff;border-radius:14px;padding:18px;box-shadow:0 6px 20px rgba(11,43,90,0.06);}
+.grid{display:grid;grid-template-columns:1fr 360px;gap:20px;margin-top:18px;align-items:start}
+@media(max-width:880px){.grid{grid-template-columns:1fr}.right{order:-1}}
+.checker-input{display:flex;gap:8px;margin-top:12px}
+.input{flex:1;padding:12px;border-radius:10px;border:1px solid #e6eefc;font-size:15px}
+.small{font-size:13px;color:var(--muted);margin-top:8px}
+.socials{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.socials a{display:inline-flex;align-items:center;gap:8px;padding:8px 10px;border-radius:10px;text-decoration:none;border:1px solid rgba(11,43,90,0.06);background:#f6f8ff;color:var(--accent)}
+.toplist{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin-top:12px}
+.topitem{padding:10px;border-radius:10px;background:#fbfcff;text-align:left}
+.footer{margin-top:22px;text-align:center;color:var(--muted);font-size:14px}
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <div class="brand">
+      <div class="logo">AD</div>
+      <div>
+        <div style="font-weight:800">AirdropsByDeep</div>
+        <div style="font-size:13px;color:var(--muted)">Pharos-style points checker — clone</div>
+      </div>
+    </div>
+    <nav>
+      <a href="#checker" class="btn">Checker</a>
+    </nav>
+  </div>
+
+  <div class="grid">
+    <main>
+      <div class="card">
+        <h2 style="margin:0 0 6px">Pharos Testnet Stats Checker</h2>
+        <div class="small">Paste your wallet address below and click <strong>Check</strong>. This page will forward you to the original tracker or show a local simulated preview.</div>
+
+        <div style="margin-top:12px" id="checker">
+          <div class="checker-input">
+            <input id="addr" class="input" placeholder="Paste wallet address (0x...)" />
+            <button class="btn" id="checkLocal">Check</button>
+          </div>
+          <div class="small">Quick actions: <a id="openOriginal" href="#">Open original pharoshub.xyz</a> • <a id="openTop" href="#">Leaderboard</a></div>
+
+          <div id="result" style="margin-top:14px"></div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:14px">
+        <h3 style="margin:0 0 8px">How to use</h3>
+        <ol style="margin:0 0 8px 18px;color:var(--muted)">
+          <li>Copy your wallet address from your wallet.</li>
+          <li>Paste it in the box above and click <strong>Check</strong>.</li>
+          <li>Either view a local simulated summary or open the original checker for live data.</li>
+        </ol>
+        <div style="color:var(--muted);font-size:13px">Note: This clone does not store or submit addresses to any third-party without your action. For live Pharos data, use the original site link provided.</div>
+      </div>
+    </main>
+
+    <aside class="right">
+      <div class="card" style="text-align:center">
+        <h4 style="margin-top:0">Community</h4>
+        <div class="socials">
+          <a href="https://twitter.com/cryptolabs01" target="_blank">Twitter @cryptolabs01</a>
+          <a href="https://t.me/airdropsbydeep" target="_blank">Telegram @airdropsbydeep</a>
+        </div>
+
+        <h4 style="margin-top:12px">Top (sample)</h4>
+        <div class="toplist">
+          <div class="topitem"><strong>#1</strong><div style="font-size:13px;color:var(--muted)">0xAb...34 — 12,230 pts</div></div>
+          <div class="topitem"><strong>#2</strong><div style="font-size:13px;color:var(--muted)">0xBc...a9 — 10,500 pts</div></div>
+          <div class="topitem"><strong>#3</strong><div style="font-size:13px;color:var(--muted)">0xEf...11 — 9,880 pts</div></div>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <div class="footer">
+    © <span id="year"></span> AirdropsByDeep — Built for community. | <a href="#contact">Contact</a>
+  </div>
+</div>
+
+<script>
+document.getElementById('year').textContent = new Date().getFullYear();
+
+const addrEl = document.getElementById('addr');
+const result = document.getElementById('result');
+const openOriginal = document.getElementById('openOriginal');
+const openTop = document.getElementById('openTop');
+
+function isProbablyAddress(a){ return /^0x[a-fA-F0-9]{40}$/.test(a.trim()); }
+
+document.getElementById('checkLocal').addEventListener('click', ()=>{
+  const a = addrEl.value.trim();
+  if(!isProbablyAddress(a)){ result.innerHTML = '<div style="color:#b00">Please paste a valid 0x... address.</div>'; return; }
+  // Show a simulated local preview (no external calls)
+  result.innerHTML = `
+    <div style="padding:12px;border-radius:10px;background:#fbfcff">
+      <strong>Preview for ${a}</strong>
+      <div style="margin-top:8px;color:var(--muted)">Level: <strong>Silver</strong> · Points: <strong>6,420</strong> · Txns: <strong>124</strong></div>
+      <div style="margin-top:8px;color:var(--muted)">Last activity: 2 days ago</div>
+      <div style="margin-top:10px">
+        <button class="btn" onclick="window.open('https://pharoshub.xyz/?addr=${a}','_blank')">Open live on pharoshub.xyz</button>
+        <button class="btn" style="background:#0b2b5a;margin-left:8px" onclick="copyAddr('${a}')">Copy address</button>
+      </div>
+    </div>
+  `;
+});
+
+openOriginal.addEventListener('click',(e)=>{
+  e.preventDefault();
+  const a = addrEl.value.trim();
+  const url = a && isProbablyAddress(a) ? ('https://pharoshub.xyz/?addr='+encodeURIComponent(a)) : 'https://pharoshub.xyz/';
+  window.open(url,'_blank');
+});
+
+openTop.addEventListener('click',(e)=>{
+  e.preventDefault();
+  window.open('https://pharoshub.xyz/top','_blank');
+});
+
+function copyAddr(a){ navigator.clipboard.writeText(a).then(()=> alert('Address copied')); }
+</script>
+</body>
+</html>
